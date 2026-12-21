@@ -1,49 +1,19 @@
 {
-  "version": "0.0.1",
+  "name": "portfolio-monorepo",
+  "private": true,
+  "packageManager": "pnpm@10.15.1",
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0"
+  },
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
-    "package": "vite package",
-    "preview": "vite preview",
-    "sync": "svelte-kit sync",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "lint": "prettier --plugin-search-dir . --check . && eslint .",
-    "format": "prettier --plugin-search-dir . --write ."
+    "dev": "turbo dev",
+    "dev:web": "turbo dev --filter=@portfolio/web",
+    "dev:cms": "turbo dev --filter=@portfolio/cms",
+    "build": "turbo build",
+    "check": "pnpm check-types",
+    "check-types": "turbo check-types"
   },
   "devDependencies": {
-    "@portabletext/svelte": "^3.0.1",
-    "@sveltejs/kit": "^2.43.5",
-    "@tailwindcss/aspect-ratio": "^0.4.2",
-    "@tailwindcss/postcss": "^4.1.13",
-    "@tailwindcss/typography": "^0.5.19",
-    "@typescript-eslint/eslint-plugin": "^8.44.1",
-    "@typescript-eslint/parser": "^8.44.1",
-    "eslint": "^9.36.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-svelte3": "^4.0.0",
-    "postcss": "^8.5.6",
-    "prettier": "^3.6.2",
-    "prettier-plugin-svelte": "^3.4.0",
-    "prettier-plugin-tailwindcss": "^0.6.14",
-    "svelte": "^5.39.6",
-    "svelte-check": "^4.3.2",
-    "tailwindcss": "^4.1.13",
-    "tslib": "^2.8.1",
-    "typescript": "^5.9.2",
-    "vite": "^7.1.7"
-  },
-  "type": "module",
-  "dependencies": {
-    "@fontsource/inter": "^5.2.8",
-    "@sanity/client": "^7.11.2",
-    "@sanity/image-url": "^1.2.0",
-    "@sveltejs/adapter-vercel": "^6.2.0",
-    "@sveltejs/vite-plugin-svelte": "^6.2.1",
-    "wrangler": "^4.40.1"
-  },
-  "engines": {
-    "node": "22.x"
-  },
-  "packageManager": "pnpm@10.15.1+sha512.34e538c329b5553014ca8e8f4535997f96180a1d0f614339357449935350d924e22f8614682191264ec33d1462ac21561aff97f6bb18065351c162c7e8f6de67"
+    "turbo": "2.11.17"
+  }
 }
