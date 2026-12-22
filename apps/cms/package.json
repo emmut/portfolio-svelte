@@ -14,7 +14,7 @@
     "db:migrate:create": "payload migrate:create",
     "db:migrate:status": "payload migrate:status",
     "db:setup": "pnpm db:migrate && pnpm admin:bootstrap",
-    "admin:bootstrap": "payload run src/bootstrap-admin.ts"
+    "admin:bootstrap": "node --env-file=.env.bootstrap ./node_modules/payload/bin.js run src/bootstrap-admin.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "catalog:payload",
