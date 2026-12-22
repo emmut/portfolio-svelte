@@ -1,7 +1,7 @@
 {
   "version": "0.0.1",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "vite dev --port 5173 --strictPort",
     "build": "vite build",
     "package": "vite package",
     "preview": "vite preview",

@@ -6,12 +6,12 @@ function payloadUrl(path: string) {
   return new URL(path, env.PAYLOAD_URL || 'http://localhost:3001');
 }
 
-async function read<T>(fetcher: typeof fetch, path: string, query: Record<string, string> = {}) {
-  const url = payloadUrl(`/api/${path}`);
-  url.search = new URLSearchParams(query).toString();
-
+async function read<T>(path: string, query: Record<string, string> = {}) {
   try {
-    const response = await fetcher(url, { headers: { accept: 'application/json' } });
+    const url = payloadUrl(`/api/payload/${path}`);
+    url.search = new URLSearchParams(query).toString();
+    // Go through Vercel's router even when the API shares the SvelteKit origin.
+    const response = await fetch(url, { headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error(`Payload returned HTTP ${response.status}`);
     return (await response.json()) as T;
   } catch (cause) {
@@ -39,8 +39,8 @@ function project(doc: Project) {
   return { ...doc, image: image(doc.image) };
 }
 
-export async function getProjects(fetcher: typeof fetch) {
-  const result = await read<{ docs: Project[] }>(fetcher, 'projects', {
+export async function getProjects() {
+  const result = await read<{ docs: Project[] }>('projects', {
     depth: '1',
     pagination: 'false',
     sort: '-createdAt',
@@ -52,8 +52,8 @@ export async function getProjects(fetcher: typeof fetch) {
   return result.docs.map(project);
 }
 
-export async function getProject(fetcher: typeof fetch, slug: string) {
-  const { docs } = await read<{ docs: Project[] }>(fetcher, 'projects', {
+export async function getProject(slug: string) {
+  const { docs } = await read<{ docs: Project[] }>('projects', {
     depth: '1',
     limit: '1',
     'where[slug][equals]': slug,
@@ -61,17 +61,17 @@ export async function getProject(fetcher: typeof fetch, slug: string) {
   return docs[0] ? project(docs[0]) : null;
 }
 
-export async function getProfile(fetcher: typeof fetch) {
-  const { avatar, bio, name } = await read<Profile>(fetcher, 'globals/profile', { depth: '1' });
+export async function getProfile() {
+  const { avatar, bio, name } = await read<Profile>('globals/profile', { depth: '1' });
   return { avatar: media(avatar)?.src ?? '', bio, name };
 }
 
-export function getSiteSettings(fetcher: typeof fetch) {
-  return read<SiteSetting>(fetcher, 'globals/site-settings', { depth: '0' });
+export function getSiteSettings() {
+  return read<SiteSetting>('globals/site-settings', { depth: '0' });
 }
 
-export async function getAbout(fetcher: typeof fetch) {
-  const about = await read<About>(fetcher, 'globals/about', { depth: '2' });
+export async function getAbout() {
+  const about = await read<About>('globals/about', { depth: '2' });
   return {
     about: about.about,
     image: image(about.image),

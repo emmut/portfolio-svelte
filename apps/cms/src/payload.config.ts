@@ -1,14 +1,17 @@
-import { sqliteAdapter } from '@payloadcms/db-sqlite';
+import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
-import { buildConfig, type Access, type Field } from 'payload';
-import { mkdirSync } from 'node:fs';
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildConfig, type Access, type Field } from 'payload';
 import sharp from 'sharp';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const dataDir = resolve(process.env.PAYLOAD_DATA_DIR || 'data');
-mkdirSync(dataDir, { recursive: true });
+const { BLOB_READ_WRITE_TOKEN, DATABASE_URL, PAYLOAD_SECRET, VERCEL } = process.env;
+
+if (VERCEL === '1' && (!PAYLOAD_SECRET || !DATABASE_URL || !BLOB_READ_WRITE_TOKEN)) {
+  throw new Error('Set PAYLOAD_SECRET, DATABASE_URL and BLOB_READ_WRITE_TOKEN on the CMS project.');
+}
 
 const publicRead: Access = () => true;
 const signedIn: Access = ({ req }) => Boolean(req.user);
@@ -34,7 +37,8 @@ const image: Field = {
 };
 
 export default buildConfig({
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: PAYLOAD_SECRET || '',
+  routes: { api: '/api/payload' },
   admin: {
     user: 'users',
     importMap: { baseDir: here('.') },
@@ -47,10 +51,21 @@ export default buildConfig({
       ),
   }),
   sharp,
-  db: sqliteAdapter({
-    client: { url: process.env.DATABASE_URL || `file:${dataDir}/portfolio.sqlite` },
+  db: postgresAdapter({
+    pool: {
+      connectionString: DATABASE_URL || 'postgresql://portfolio:portfolio@localhost:5432/portfolio',
+    },
+    push: false,
     migrationDir: here('./migrations'),
   }),
+  plugins: [
+    vercelBlobStorage({
+      token: BLOB_READ_WRITE_TOKEN,
+      collections: { media: true },
+      alwaysInsertFields: true,
+      clientUploads: true,
+    }),
+  ],
   typescript: { declare: false, outputFile: here('../../../packages/content/payload-types.ts') },
   collections: [
     {
@@ -63,7 +78,7 @@ export default buildConfig({
       access: editableContent,
       admin: { useAsTitle: 'filename' },
       upload: {
-        staticDir: resolve(dataDir, 'media'),
+        staticDir: resolve('data/media'),
         mimeTypes: ['image/*'],
       },
       fields: [

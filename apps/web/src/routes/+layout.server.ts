@@ -11,8 +11,8 @@ export const load: LayoutServerLoad = async ({ fetch, url }) => {
 
   const [githubProfile, profile, siteMeta] = await Promise.all([
     github(),
-    getProfile(fetch),
-    getSiteSettings(fetch),
+    getProfile(),
+    getSiteSettings(),
   ]);
   return { githubProfile, profile, siteMeta };
 };
