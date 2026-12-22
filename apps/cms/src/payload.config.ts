@@ -17,6 +17,10 @@ const publicRead: Access = () => true;
 const signedIn: Access = ({ req }) => Boolean(req.user);
 const editableContent = { read: publicRead, create: signedIn, update: signedIn, delete: signedIn };
 
+function projectPreviewURL({ id }: Record<string, unknown>) {
+  return typeof id === 'number' ? `/preview/projects/${id}` : null;
+}
+
 const media: Field = { name: 'asset', type: 'upload', relationTo: 'media' };
 const image: Field = {
   name: 'image',
@@ -39,6 +43,32 @@ const image: Field = {
 export default buildConfig({
   secret: PAYLOAD_SECRET || '',
   routes: { api: '/api/payload' },
+  endpoints: [
+    {
+      path: '/preview/projects/:id',
+      method: 'get',
+      handler: async (req) => {
+        const headers = { 'Cache-Control': 'private, no-store' };
+        const id = Number(req.routeParams?.id);
+        if (!req.user || !Number.isSafeInteger(id) || id < 1) {
+          return new Response(null, { status: 404, headers });
+        }
+
+        const project = await req.payload.findByID({
+          collection: 'projects',
+          id,
+          draft: true,
+          depth: 1,
+          overrideAccess: false,
+          disableErrors: true,
+          req,
+        });
+        return project
+          ? Response.json(project, { headers })
+          : new Response(null, { status: 404, headers });
+      },
+    },
+  ],
   admin: {
     user: 'users',
     importMap: { baseDir: here('.') },
@@ -90,10 +120,25 @@ export default buildConfig({
       slug: 'projects',
       access: {
         ...editableContent,
-        read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
+        read: ({ req }) => {
+          if (req.user) return true;
+          if (req.query.draft === true || req.query.draft === 'true') return false;
+          return { _status: { equals: 'published' } };
+        },
       },
-      versions: { drafts: true },
-      admin: { useAsTitle: 'title', defaultColumns: ['title', 'slug', '_status'] },
+      versions: { drafts: { autosave: true } },
+      admin: {
+        useAsTitle: 'title',
+        defaultColumns: ['title', 'slug', '_status'],
+        preview: projectPreviewURL,
+        livePreview: {
+          url: ({ data }) => projectPreviewURL(data),
+          breakpoints: [
+            { name: 'mobile', label: 'Mobile', width: 390, height: 844 },
+            { name: 'desktop', label: 'Desktop', width: 1440, height: 900 },
+          ],
+        },
+      },
       fields: [
         { name: 'title', type: 'text', required: true },
         {
@@ -101,13 +146,23 @@ export default buildConfig({
           type: 'text',
           required: true,
           unique: true,
+          admin: { description: 'The last part of the public URL, for example my-project.' },
           validate: (value: string | null | undefined) =>
             Boolean(value && /^[^\s/?#%]+$/u.test(value) && value !== '.' && value !== '..') ||
             'Enter a single URL path segment.',
         },
         image,
-        { name: 'excerpt', type: 'textarea' },
-        { name: 'bio', type: 'richText' },
+        {
+          name: 'excerpt',
+          type: 'textarea',
+          admin: { description: 'A short summary for the project card on the portfolio homepage.' },
+        },
+        {
+          name: 'bio',
+          label: 'Project description',
+          type: 'richText',
+          admin: { description: 'The full text on the project page.' },
+        },
         { name: 'sanityId', type: 'text', unique: true, admin: { hidden: true } },
       ],
     },

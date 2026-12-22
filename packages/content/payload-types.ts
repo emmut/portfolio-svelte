@@ -184,6 +184,9 @@ export interface Media {
 export interface Project {
   id: number;
   title: string;
+  /**
+   * The last part of the public URL, for example my-project.
+   */
   slug: string;
   image?: {
     asset?: (number | null) | Media;
@@ -194,7 +197,13 @@ export interface Project {
       y?: number | null;
     };
   };
+  /**
+   * A short summary for the project card on the portfolio homepage.
+   */
   excerpt?: string | null;
+  /**
+   * The full text on the project page.
+   */
   bio?: {
     root: {
       type: string;

@@ -47,12 +47,24 @@ Importen läser publicerade projekt, erfarenheter, profil, Om-sida och webbplats
 
 Kör helst importen före redigering i Payload. Om den körs igen uppdateras importerade poster med samma Sanity-ID och bilder återanvänds. Globala dokument skrivs över av exportens motsvarande dokument.
 
-## Vercel och Neon
+## Sjösättning från Sanity (tillfälligt)
 
-1. Ändra Root Directory för det befintliga SvelteKit-projektet till `apps/web`. Skapa ett separat Next.js-projekt från samma repo med Root Directory `apps/cms`. Aktivera åtkomst till filer utanför Root Directory i båda projekten så att Vercel inkluderar workspace-paketen och rotens låsfil.
-2. Skapa en Vercel Microfrontends-grupp med SvelteKit-projektet som standardprojekt och lägg till CMS-projektet. Nycklarna `portfolio-svelte` och `portfolio-cms` i [microfrontends.json](apps/web/microfrontends.json) ska matcha de faktiska projektnamnen i Vercel. Publicera standardprojektet när gruppen och båda projekten är klara.
-3. Anslut Neon och en publik Vercel Blob-butik till CMS-projektet. Sätt `DATABASE_URL` till Neons poolade anslutningssträng och `PAYLOAD_SECRET` till ett slumpmässigt värde. Blob-integrationen tillhandahåller `BLOB_READ_WRITE_TOKEN`. Använd separata Neon-grenar och Blob-butiker för förhandsvisningar som får skriva innehåll.
-4. Sätt webbprojektets `PAYLOAD_URL` till webbplatsens publika HTTPS-origin, till exempel `https://portfolio.example`. För en preview kan du ange origin för motsvarande preview eller staging-miljö. Backend-anropet behöver kunna nå REST API:t från servern. Migrera databasen, skapa det första administratörskontot och importera innehållet innan du flyttar produktionstrafiken.
+Ta bort det här avsnittet när flytten är klar. Låt den befintliga portfolion läsa från Sanity tills CMS:et och innehållet har verifierats.
+
+1. Skapa ett separat Next.js-projekt i Vercel från samma repo, med Root Directory `apps/cms`. Aktivera åtkomst till filer utanför Root Directory så att Vercel hittar workspace-paketen och rotens låsfil. Börja med en deployment från migreringsgrenen.
+2. Anslut Neon och en publik Vercel Blob-butik till CMS-projektet. Välj samma region för Payloads Vercel-funktioner och Neon. Sätt `DATABASE_URL` till Neons poolade anslutningssträng och `PAYLOAD_SECRET` till ett slumpmässigt värde. Blob-integrationen tillhandahåller `BLOB_READ_WRITE_TOKEN`. Använd separata Neon-grenar och Blob-butiker för previews som får skriva innehåll.
+3. Exportera Sanity-datasetet med bilder och packa upp arkivet. Sätt `DATABASE_URL`, `PAYLOAD_SECRET` och `BLOB_READ_WRITE_TOKEN` för målmiljön i din lokala `apps/cms/.env`. För CLI-kommandona kan du använda Neons direkta anslutningssträng. Kör från repots rot.
+
+   ```sh
+   pnpm --filter @portfolio/cms db:migrate
+   SANITY_EXPORT_DIR=/absolut/sökväg/till/export pnpm --filter @portfolio/cms import:sanity
+   ```
+
+4. Öppna `/admin` på CMS-projektets egen deployment och skapa det första administratörskontot. Verifiera projekten, profilen, Om-sidan och bilderna. Prova även en bilduppladdning.
+5. Ändra det befintliga webbprojektets Root Directory till `apps/web` vid produktionsbytet och aktivera åtkomst till workspace-filer. Sätt `PAYLOAD_URL` till portfolions publika HTTPS-origin. Skapa en Vercel Microfrontends-grupp med webbprojektet som standardprojekt och CMS-projektet som barn. Nycklarna `portfolio-svelte` och `portfolio-cms` i [microfrontends.json](apps/web/microfrontends.json) ska matcha projektnamnen i Vercel.
+6. Publicera webbprojektet från migreringskoden. Kontrollera `/`, `/me`, en projektsida och `/admin` på den publika domänen. Logga in, skapa ett projektutkast och kontrollera att Live Preview visar ändringar medan den publika portfolion visar publicerat innehåll.
+
+## Vercel och Neon
 
 Vercel routar `/admin`, `/api/payload/*` och `/portfolio-cms-assets/*` till CMS-projektet. Payloads Next.js-konfiguration sätter prefixet för JavaScript och CSS. SvelteKit äger övriga rutter, inklusive `/api/profile` och `/api/github/*`. PostgreSQL lagrar innehåll och metadata. Blob lagrar bildfiler och tar emot direkta uppladdningar från admin.
 
@@ -64,6 +76,14 @@ pnpm --filter @portfolio/cms exec microfrontends proxy ../web/microfrontends.jso
 ```
 
 Öppna `http://localhost:3024/admin`.
+
+## Redigera med Payload
+
+Öppna `/admin` från portfolions domän. I **Projects** redigerar du titel, URL-slug, omslagsbild, kort sammanfattning och projekttext. Projekttexten stöder rubriker, listor, länkar och formatering i Lexical. Bildbiblioteket finns under **Media**.
+
+Spara ett nytt projekt som utkast första gången. Öppna sedan **Live Preview** för att se utkastet i portfolions layout och växla mellan mobil- och skrivbordsbredd. Förhandsvisningen uppdateras efter autosparning. **Preview** öppnar utkastet i en egen flik. För att se ett utkast måste du vara inloggad i Payload på samma domän. Lokalt använder du proxyn på port 3024 för både `/admin` och förhandsvisningen. Ändringarna visas publikt när du väljer **Publish**.
+
+Profilen, Om-sidan och webbplatsinställningarna redigeras under **Globals**. Erfarenheter redigeras i **Experience** och väljs sedan på Om-sidan. De här ändringarna visas på portfolion direkt när du sparar.
 
 ## Databasmigreringar
 

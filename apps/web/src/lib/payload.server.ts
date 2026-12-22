@@ -61,6 +61,21 @@ export async function getProject(slug: string) {
   return docs[0] ? project(docs[0]) : null;
 }
 
+export async function getProjectPreview(id: string, token: string) {
+  const url = payloadUrl(`/api/payload/preview/projects/${id}`);
+  const response = await fetch(url, {
+    headers: { accept: 'application/json', authorization: `JWT ${token}` },
+    cache: 'no-store',
+    redirect: 'error',
+  }).catch(() => error(503, 'Could not load the project preview'));
+
+  if (response.status === 404 || response.status === 401 || response.status === 403) {
+    return null;
+  }
+  if (!response.ok) error(503, 'Could not load the project preview');
+  return project((await response.json()) as Project);
+}
+
 export async function getProfile() {
   const { avatar, bio, name } = await read<Profile>('globals/profile', { depth: '1' });
   return { avatar: media(avatar)?.src ?? '', bio, name };
