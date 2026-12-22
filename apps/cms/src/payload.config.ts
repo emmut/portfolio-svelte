@@ -3,8 +3,9 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildConfig, type Access, type Field } from 'payload';
+import { buildConfig, Forbidden, type Access, type Field } from 'payload';
 import sharp from 'sharp';
+import { adminBootstrapContext } from './admin-bootstrap-context';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const { BLOB_READ_WRITE_TOKEN, DATABASE_URL, PAYLOAD_SECRET, VERCEL } = process.env;
@@ -101,6 +102,16 @@ export default buildConfig({
     {
       slug: 'users',
       auth: true,
+      hooks: {
+        beforeOperation: [
+          ({ operation, req }) => {
+            // Payload's built-in first registration deliberately bypasses collection access.
+            if (operation === 'create' && !req.user && !Reflect.get(req.context, adminBootstrapContext)) {
+              throw new Forbidden(req.t);
+            }
+          },
+        ],
+      },
       fields: [],
     },
     {
