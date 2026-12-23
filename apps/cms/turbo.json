@@ -5,6 +5,18 @@
       "outputs": [".next/**", "!.next/cache/**"],
       "env": ["PAYLOAD_SECRET", "DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "VERCEL"]
     },
+    "db:migrate:vercel": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "PAYLOAD_SECRET",
+        "BLOB_READ_WRITE_TOKEN",
+        "VERCEL",
+        "VERCEL_ENV",
+        "VERCEL_GIT_COMMIT_SHA"
+      ]
+    },
     "dev": {
       "passThroughEnv": ["PAYLOAD_SECRET", "DATABASE_URL", "BLOB_READ_WRITE_TOKEN"]
     }
