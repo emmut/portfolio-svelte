@@ -1,0 +1,13 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/web/microfrontends.json"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": ["PAYLOAD_SECRET", "DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "VERCEL", "VERCEL_PROJECT_NAME"]
+    },
+    "dev": {
+      "passThroughEnv": ["PAYLOAD_SECRET", "DATABASE_URL", "BLOB_READ_WRITE_TOKEN"]
+    }
+  }
+}

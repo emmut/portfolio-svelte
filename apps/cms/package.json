@@ -1,0 +1,40 @@
+{
+  "name": "@portfolio/cms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "payload generate:importmap && next build",
+    "start": "next start --port 3001",
+    "check": "pnpm check-types",
+    "generate": "payload generate:types && payload generate:importmap",
+    "import:sanity": "payload run src/import-sanity.ts",
+    "check-types": "tsc --noEmit",
+    "db:migrate": "payload migrate",
+    "db:migrate:create": "payload migrate:create",
+    "db:migrate:status": "payload migrate:status",
+    "db:setup": "pnpm db:migrate && pnpm admin:bootstrap",
+    "admin:bootstrap": "node --env-file=.env.bootstrap ./node_modules/payload/bin.js run src/bootstrap-admin.ts"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "catalog:payload",
+    "@payloadcms/next": "catalog:payload",
+    "@payloadcms/richtext-lexical": "catalog:payload",
+    "@payloadcms/storage-vercel-blob": "catalog:payload",
+    "@portfolio/content": "workspace:*",
+    "@vercel/microfrontends": "2.4.2",
+    "graphql": "^16.11.0",
+    "next": "~15.4.11",
+    "payload": "catalog:payload",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@portfolio/config": "workspace:*",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "catalog:"
+  }
+}

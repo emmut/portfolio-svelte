@@ -1,5 +1,20 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  typescript: 5.9.2
+
+catalogs:
+  payload:
+    '@payloadcms/db-postgres': 3.97.0
+    '@payloadcms/live-preview': 3.97.0
+    '@payloadcms/next': 3.97.0
+    '@payloadcms/richtext-lexical': 3.97.0
+    '@payloadcms/storage-vercel-blob': 3.97.0
+    payload: 3.97.0
+
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
   - esbuild
   - sharp
-  - workerd

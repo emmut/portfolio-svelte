@@ -1,0 +1,12 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "outputs": [".svelte-kit/**", ".vercel/output/**"],
+      "env": ["PAYLOAD_URL", "GITHUB_ACCESS_TOKEN"]
+    },
+    "dev": {
+      "passThroughEnv": ["PAYLOAD_URL", "GITHUB_ACCESS_TOKEN"]
+    }
+  }
+}
