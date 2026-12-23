@@ -22,3 +22,74 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm --filter @portfolio/web lint
+
+  cms-migrations:
+    name: Verify CMS migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio
+          POSTGRES_DB: portfolio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portfolio -d portfolio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @portfolio/cms db:migrate
+        env:
+          DATABASE_URL: postgresql://portfolio:portfolio@127.0.0.1:5432/portfolio
+          PAYLOAD_SECRET: local-ci-migration-test
+
+  production-cms-migrations:
+    name: Migrate production CMS
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, cms-migrations]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: Production
+    concurrency:
+      group: production-cms-migrations
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate Neon after the new CMS is live
+        env:
+          DATABASE_URL: ${{ secrets.CMS_NEON_DATABASE_URL }}
+          PAYLOAD_SECRET: ${{ secrets.CMS_PAYLOAD_SECRET }}
+        run: |
+          if [[ -z "$DATABASE_URL" || -z "$PAYLOAD_SECRET" ]]; then
+            echo "::error::Set CMS_NEON_DATABASE_URL and CMS_PAYLOAD_SECRET in the Production environment."
+            exit 1
+          fi
+
+          for attempt in {1..48}; do
+            revision=$(curl --fail --silent --max-time 5 \
+              "https://cms.emmut.space/api/release?expected=$GITHUB_SHA") || revision=
+            if [[ "$revision" == "$GITHUB_SHA" ]]; then
+              exec pnpm --filter @portfolio/cms db:migrate
+            fi
+            sleep 10
+          done
+
+          echo "::error::The CMS production domain did not start serving $GITHUB_SHA."
+          exit 1
