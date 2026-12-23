@@ -32,7 +32,7 @@ docker run --name portfolio-postgres -d -p 127.0.0.1:5432:5432 \
 
 Sätt `GITHUB_ACCESS_TOKEN` i webbappens miljö för GitHub-innehållet på `/repos`.
 
-Kör `pnpm dev`, öppna `http://localhost:3001/admin` och logga in med kontot från `db:setup`. Portfolion körs på `http://localhost:5173`. Profilen, Om-sidan och webbplatsbeskrivningen redigeras under Globals i Payload. Publicera projekt för att visa dem på portfolion.
+Kör `pnpm dev`, öppna `http://localhost:5173/admin` och logga in med kontot från `db:setup`. Portfolion körs på `http://localhost:5173`. Profilen, Om-sidan och webbplatsbeskrivningen redigeras under Globals i Payload. Publicera projekt för att visa dem på portfolion.
 
 `pnpm dev:web` och `pnpm dev:cms` startar apparna var för sig. `pnpm check-types` typkontrollerar båda apparna och `pnpm build` bygger dem. Efter en schemaändring uppdaterar `pnpm --filter @portfolio/cms generate` delade typer och Payloads import map.
 
@@ -62,27 +62,22 @@ Ta bort det här avsnittet när flytten är klar. Låt den befintliga portfolion
    ```
 
 4. Ta bort `apps/cms/.env.bootstrap` när kontot är skapat. Öppna `/admin` på CMS-projektets egen deployment och logga in. Verifiera projekten, profilen, Om-sidan och bilderna. Prova även en bilduppladdning.
-5. Ändra det befintliga webbprojektets Root Directory till `apps/web` vid produktionsbytet och aktivera åtkomst till workspace-filer. Sätt `PAYLOAD_URL` till portfolions publika HTTPS-origin. Skapa en Vercel Microfrontends-grupp med webbprojektet som standardprojekt och CMS-projektet som barn. Nycklarna `portfolio-svelte` och `portfolio-cms` i [microfrontends.json](apps/web/microfrontends.json) ska matcha projektnamnen i Vercel.
+5. Koppla `cms.emmut.space` som produktionsdomän till CMS-projektet och verifiera att `https://cms.emmut.space/api/payload/projects` svarar med JSON utan Vercel-inloggning. Ändra webbprojektets Root Directory till `apps/web` och aktivera åtkomst till workspace-filer. Sätt `PAYLOAD_URL` till `https://cms.emmut.space` för webbserverns anrop till Payload.
 6. Publicera webbprojektet från migreringskoden. Kontrollera `/`, `/me`, en projektsida och `/admin` på den publika domänen. Logga in, skapa ett projektutkast och kontrollera att Live Preview visar ändringar medan den publika portfolion visar publicerat innehåll.
 
 ## Vercel och Neon
 
-Vercel routar `/admin`, `/api/payload/*` och `/portfolio-cms-assets/*` till CMS-projektet. Payloads Next.js-konfiguration sätter prefixet för JavaScript och CSS. SvelteKit äger övriga rutter, inklusive `/api/profile` och `/api/github/*`. PostgreSQL lagrar innehåll och metadata. Blob lagrar bildfiler och tar emot direkta uppladdningar från admin.
+Vercels [rewrites](apps/web/vercel.json) skickar `/admin`, `/api/payload/*` och `/_next/*` till CMS-projektets produktionsdomän `cms.emmut.space`. SvelteKit äger övriga rutter, inklusive `/api/profile` och `/api/github/*`. PostgreSQL lagrar innehåll och metadata. Blob lagrar bildfiler och tar emot direkta uppladdningar från admin.
 
-Lokalt kan du testa samma routing genom att köra `pnpm dev` och starta proxyn i en andra terminal.
+Lägg till `cms.emmut.space` under **Domains** i CMS-projektet och använd DNS-posten som Vercel visar. CMS:ets produktionsdomän behöver vara åtkomlig för anrop från Vercels rewrites. Payloads inloggning skyddar admin och utkast.
 
-```sh
-pnpm --filter @portfolio/cms exec microfrontends proxy ../web/microfrontends.json \
-  --local-apps portfolio-svelte portfolio-cms
-```
-
-Öppna `http://localhost:3024/admin`.
+Lokalt använder Vite samma rutter för att vidarebefordra till CMS:et på port 3001. Kör `pnpm dev` och öppna `http://localhost:5173/admin`.
 
 ## Redigera med Payload
 
 Öppna `/admin` från portfolions domän. I **Projects** redigerar du titel, URL-slug, omslagsbild, kort sammanfattning och projekttext. Projekttexten stöder rubriker, listor, länkar och formatering i Lexical. Bildbiblioteket finns under **Media**.
 
-Spara ett nytt projekt som utkast första gången. Öppna sedan **Live Preview** för att se utkastet i portfolions layout och växla mellan mobil- och skrivbordsbredd. Förhandsvisningen uppdateras efter autosparning. **Preview** öppnar utkastet i en egen flik. För att se ett utkast måste du vara inloggad i Payload på samma domän. Lokalt använder du proxyn på port 3024 för både `/admin` och förhandsvisningen. Ändringarna visas publikt när du väljer **Publish**.
+Spara ett nytt projekt som utkast första gången. Öppna sedan **Live Preview** för att se utkastet i portfolions layout och växla mellan mobil- och skrivbordsbredd. Förhandsvisningen uppdateras efter autosparning. **Preview** öppnar utkastet i en egen flik. För att se ett utkast måste du vara inloggad i Payload på samma domän. Lokalt använder du port 5173 för både `/admin` och förhandsvisningen. Ändringarna visas publikt när du väljer **Publish**.
 
 Profilen, Om-sidan och webbplatsinställningarna redigeras under **Globals**. Erfarenheter redigeras i **Experience** och väljs sedan på Om-sidan. De här ändringarna visas på portfolion direkt när du sparar.
 

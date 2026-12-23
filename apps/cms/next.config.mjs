@@ -1,4 +1,9 @@
 import { withPayload } from '@payloadcms/next/withPayload';
-import { withMicrofrontends } from '@vercel/microfrontends/next/config';
 
-export default withMicrofrontends(withPayload({}));
+export default withPayload({
+  experimental: {
+    serverActions: {
+      allowedOrigins: ['www.emmut.space'],
+    },
+  },
+});

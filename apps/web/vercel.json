@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/admin/:path*",
+      "destination": "https://cms.emmut.space/admin/:path*"
+    },
+    {
+      "source": "/api/payload/:path*",
+      "destination": "https://cms.emmut.space/api/payload/:path*"
+    },
+    {
+      "source": "/_next/:path*",
+      "destination": "https://cms.emmut.space/_next/:path*"
+    }
+  ]
+}
