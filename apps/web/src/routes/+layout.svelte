@@ -4,28 +4,27 @@
   let { data, children }: LayoutProps = $props();
 
   // Stores and data
-  import { page } from '$app/stores';
-  import { github, themeProps } from '$lib/config/default';
+  import { page } from '$app/state';
+  import { github, themeProps } from '#lib/config/default.ts';
 
   // Assets
-  import '$lib/styles/app.css';
+  import '#lib/styles/app.css';
   import '@fontsource/inter';
 
   // Components
-  import Icon from '$lib/components/Icon.svelte';
-  import NavLink from '$lib/components/NavLink.svelte';
-  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-  import GithubProfile from '$lib/components/GithubProfile.svelte';
-  import Profile from '$lib/components/Profile.svelte';
-  import { theme } from '$lib/stores/theme';
-  import { Theme } from '$lib/types/Theme';
-  import { browser } from '$app/environment';
-  import { determineTheme, getTheme, handleSwitchTheme } from '$lib/utils';
+  import Icon from '#lib/components/Icon.svelte';
+  import NavLink from '#lib/components/NavLink.svelte';
+  import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+  import GithubProfile from '#lib/components/GithubProfile.svelte';
+  import Profile from '#lib/components/Profile.svelte';
+  import { theme } from '#lib/stores/theme.ts';
+  import { Theme } from '#lib/types/Theme.ts';
+  import { browser } from '$app/env';
+  import { determineTheme, getTheme, handleSwitchTheme } from '#lib/utils.ts';
 
-  
   let { githubProfile, profile, siteMeta } = $derived(data);
 
-  let showAsideLast = $derived($page.url.pathname !== '/' && $page.url.pathname !== '/repos');
+  let showAsideLast = $derived(page.url.pathname !== '/' && page.url.pathname !== '/repos');
 
   $theme = getTheme();
 
@@ -34,7 +33,6 @@
   $effect(() => {
     currentTheme = determineTheme($theme);
   });
-
 
   // prettier-ignore
   let currentIcon = $derived(currentTheme === Theme.dark 
@@ -56,10 +54,9 @@
           currentTheme = determineTheme(handleSwitchTheme(Theme.system));
         }
       });
-      
-      document.body.classList.add('js');
-  }
 
+    document.body.classList.add('js');
+  }
 </script>
 
 <svelte:head>
@@ -104,7 +101,7 @@
   class="grid w-full flex-1 grid-cols-1 place-content-start gap-8 md:flex-1 lg:grid-cols-[theme(width.72)_1fr] xl:gap-32"
 >
   <aside class={showAsideLast ? 'order-1 lg:order-none' : null}>
-    {#if $page.url.pathname === '/repos' && githubProfile}
+    {#if page.url.pathname === '/repos' && githubProfile}
       <GithubProfile {githubProfile} />
     {:else if profile.name || profile.avatar || profile.bio}
       <Profile {profile} />

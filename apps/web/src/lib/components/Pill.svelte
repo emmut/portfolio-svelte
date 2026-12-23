@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { hexToHsl, mergeClasses } from '$lib/utils';
- 
+  import { hexToHsl, mergeClasses } from '#lib/utils.ts';
+
   interface Props {
     color: string;
     class?: string;
@@ -11,7 +11,7 @@
 
   const defaultClasses =
     'pill inline-block rounded-full bg-gray-300 px-2 py-0.5 text-xs font-bold dark:bg-gray-700';
-  const classes = mergeClasses(className ?? '', defaultClasses);
+  let classes = $derived(mergeClasses(className ?? '', defaultClasses));
 </script>
 
 <span class={classes} style:--light={hexToHsl(color).l} style:background-color={color}>

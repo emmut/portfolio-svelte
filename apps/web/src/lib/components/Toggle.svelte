@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, untrack } from 'svelte';
   interface Props {
     toggled: boolean;
   }
 
   const { toggled = false, ...propsRest }: Props = $props();
-  let toggledState = $state(toggled);
+  let toggledState = $state(untrack(() => toggled));
 
   const dispatch = createEventDispatcher();
 

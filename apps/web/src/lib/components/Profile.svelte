@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Card from '$lib/components/Card.svelte';
-  import type { Profile } from '$lib/types/Profile';
-  import RichText from './RichText.svelte';
+  import Card from '#lib/components/Card.svelte';
+  import type { Profile } from '#lib/types/Profile.ts';
   import Image from './Image.svelte';
+  import RichText from './RichText.svelte';
 
   interface Props {
     profile: Profile;

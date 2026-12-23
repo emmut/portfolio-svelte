@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { Portfolio } from '$lib/types/Portfolio';
-  import PortfolioItem from '$lib/components/PortfolioItem.svelte';
-  import PageHeader from '$lib/components/PageHeader.svelte';
+  import type { Portfolio } from '#lib/types/Portfolio.ts';
+  import PortfolioItem from '#lib/components/PortfolioItem.svelte';
+  import PageHeader from '#lib/components/PageHeader.svelte';
 
   let { data } = $props();
   let portfolios: Portfolio[] = $derived(data.portfolios);

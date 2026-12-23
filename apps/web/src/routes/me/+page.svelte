@@ -1,9 +1,9 @@
 <script lang="ts">
-  import RichText from '$lib/components/RichText.svelte';
-  import { plainText } from '$lib/richText';
-  import Image from '$lib/components/Image.svelte';
-  import Card from '$lib/components/Card.svelte';
-  import PageHeader from '$lib/components/PageHeader.svelte';
+  import Image from '#lib/components/Image.svelte';
+  import RichText from '#lib/components/RichText.svelte';
+  import { plainText } from '#lib/richText.ts';
+  import Card from '#lib/components/Card.svelte';
+  import PageHeader from '#lib/components/PageHeader.svelte';
 
   let { data } = $props();
   let { about, image, tools } = $derived(data);
@@ -26,7 +26,7 @@
   />
 {/if}
 
-<div class="prose mx-auto dark:prose-invert">
+<div class="mx-auto prose dark:prose-invert">
   <h2 class="text-3xl">About me</h2>
   <RichText value={about} />
 
