@@ -124,7 +124,6 @@ export default buildConfig({
       },
       fields: [
         { name: 'alt', type: 'text' },
-        { name: 'sanityId', type: 'text', unique: true, admin: { hidden: true } },
       ],
     },
     {
@@ -174,7 +173,6 @@ export default buildConfig({
           type: 'richText',
           admin: { description: 'The full text on the project page.' },
         },
-        { name: 'sanityId', type: 'text', unique: true, admin: { hidden: true } },
       ],
     },
     {
@@ -186,7 +184,6 @@ export default buildConfig({
         image,
         { name: 'text', type: 'textarea' },
         { name: 'since', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
-        { name: 'sanityId', type: 'text', unique: true, admin: { hidden: true } },
       ],
     },
   ],

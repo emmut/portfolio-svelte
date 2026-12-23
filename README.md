@@ -36,18 +36,6 @@ Kör `pnpm dev`, öppna `http://localhost:5173/admin` och logga in med kontot fr
 
 `pnpm dev:web` och `pnpm dev:cms` startar apparna var för sig. `pnpm check-types` typkontrollerar båda apparna och `pnpm build` bygger dem. Efter en schemaändring uppdaterar `pnpm --filter @portfolio/cms generate` delade typer och Payloads import map.
 
-## Import från Sanity
-
-Det tidigare Sanity-innehållet är importerat till Payload. Om du behöver importera till en annan miljö kan du använda ett sparat arkiv eller exportera datasetet med Sanity CLI. Packa upp arkivet och ange katalogen som innehåller `data.ndjson` och `images/`.
-
-```sh
-SANITY_EXPORT_DIR=/absolut/sökväg/till/export pnpm --filter @portfolio/cms import:sanity
-```
-
-Importen läser publicerade projekt, erfarenheter, profil, Om-sida och webbplatsinställningar. Den kopplar in exporterade bilder och konverterar text, rubriker, citat och länkar från Portable Text till Lexical. Bildtexter, attribuering och fokuspunkt följer med. Anpassad beskärning från Sanity behöver återskapas manuellt.
-
-Vid import till en Vercel-miljö anger du målmiljöns `DATABASE_URL` och `BLOB_READ_WRITE_TOKEN`. Kör helst importen före redigering i Payload. Om den körs igen uppdateras importerade poster med samma Sanity-ID och bilder återanvänds. Globala dokument skrivs över av exportens motsvarande dokument.
-
 ## Vercel och Neon
 
 Webbappen och CMS:et körs som separata Vercel-projekt med `apps/web` respektive `apps/cms` som Root Directory. Webbappen använder `PAYLOAD_URL=https://cms.emmut.space` för sina anrop till Payload.
