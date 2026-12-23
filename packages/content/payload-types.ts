@@ -162,7 +162,6 @@ export interface User {
 export interface Media {
   id: number;
   alt?: string | null;
-  sanityId?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -219,7 +218,6 @@ export interface Project {
     };
     [k: string]: unknown;
   } | null;
-  sanityId?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -242,7 +240,6 @@ export interface Experience {
   };
   text?: string | null;
   since?: string | null;
-  sanityId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -357,7 +354,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  sanityId?: T;
   prefix?: T;
   _objectKey?: T;
   updatedAt?: T;
@@ -394,7 +390,6 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   excerpt?: T;
   bio?: T;
-  sanityId?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -420,7 +415,6 @@ export interface ExperienceSelect<T extends boolean = true> {
       };
   text?: T;
   since?: T;
-  sanityId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
