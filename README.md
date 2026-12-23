@@ -89,4 +89,6 @@ pnpm --filter @portfolio/cms db:migrate:status
 pnpm --filter @portfolio/cms db:migrate
 ```
 
-Versionshantera de genererade migreringarna. Kör `db:migrate` en gång per målmiljö före driftsättning av kod som behöver det nya schemat. För Neon kan du sätta `DATABASE_URL` till målgrenens direkta anslutningssträng för migreringskommandot. Appen på Vercel kan fortsätta använda den poolade adressen.
+Versionshantera de genererade migreringarna. GitHub Actions kör dem mot en ny PostgreSQL-databas för varje PR och push till `main`.
+
+Kör `db:migrate` separat för varje driftsatt miljö. Kör schemaändringar som den nya koden behöver före driftsättning, och ta bort gamla kolumner först när den aktiva versionen har slutat använda dem. För Neon kan du sätta `DATABASE_URL` till målgrenens direkta anslutningssträng för migreringskommandot. Appen på Vercel kan använda den poolade adressen.
