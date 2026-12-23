@@ -93,8 +93,8 @@ Versionshantera de genererade migreringarna. GitHub Actions testar dem mot en ny
 
 ### Kör migreringen i Vercel
 
-1. Driftsätt CMS-versionen som har slutat använda de gamla importkolumnerna med det vanliga byggkommandot.
-2. När versionen är aktiv på `cms.emmut.space`, sätt **Build Command** till `pnpm build:vercel:migrate` i Vercel-projektet för `apps/cms` och driftsätt om samma commit i **Production**. Kommandot bygger appen och kör sedan Payloads väntande migreringar med projektets befintliga `DATABASE_URL`. Det kontrollerar att produktionsdomänen redan kör samma commit.
+1. Driftsätt CMS-versionen som har slutat använda de gamla importkolumnerna med det vanliga `turbo build`-kommandot.
+2. När versionen är aktiv på `cms.emmut.space`, sätt **Build Command** till `turbo run db:migrate:vercel --filter=@portfolio/cms` i Vercel-projektet för `apps/cms` och driftsätt om samma commit i **Production**. Turbo kör det vanliga bygget först och sedan migreringen utan cache. Migreringen använder projektets befintliga `DATABASE_URL` och kontrollerar att produktionsdomänen redan kör samma commit.
 3. Återställ projektets vanliga **Build Command** efter körningen.
 
 Om ny CMS-kod kräver en ny kolumn för att fungera, lägg till kolumnen i en tidigare driftsättning och börja använda den i nästa.
