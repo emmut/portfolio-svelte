@@ -23,7 +23,7 @@
     "@payloadcms/storage-vercel-blob": "catalog:payload",
     "@portfolio/content": "workspace:*",
     "graphql": "^16.11.0",
-    "next": "~15.4.11",
+    "next": "~15.5.29",
     "payload": "catalog:payload",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
