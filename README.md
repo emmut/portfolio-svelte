@@ -69,6 +69,8 @@ Ta bort det här avsnittet när flytten är klar. Låt den befintliga portfolion
 
 Vercel routar `/admin`, `/api/payload/*` och `/portfolio-cms-assets/*` till CMS-projektet. Payloads Next.js-konfiguration sätter prefixet för JavaScript och CSS. SvelteKit äger övriga rutter, inklusive `/api/profile` och `/api/github/*`. PostgreSQL lagrar innehåll och metadata. Blob lagrar bildfiler och tar emot direkta uppladdningar från admin.
 
+Microfrontends-gruppen kan hanteras med [Terraform](infra/vercel/README.md).
+
 Lokalt kan du testa samma routing genom att köra `pnpm dev` och starta proxyn i en andra terminal.
 
 ```sh
