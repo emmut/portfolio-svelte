@@ -91,6 +91,10 @@ pnpm --filter @portfolio/cms db:migrate
 
 Versionshantera de genererade migreringarna. GitHub Actions testar dem mot en ny PostgreSQL-databas för varje PR och push till `main`.
 
-Vid en push till `main` väntar produktionsjobbet tills `cms.emmut.space` rapporterar att den nya versionen är aktiv. Sedan kör jobbet `db:migrate` mot Neon. GitHub-miljön **Production** behöver hemligheterna `CMS_NEON_DATABASE_URL` och `CMS_PAYLOAD_SECRET` med Neons direkta anslutningssträng respektive CMS:ets `PAYLOAD_SECRET`. Appen på Vercel kan fortsätta använda den poolade adressen.
+### Kör migreringen i Vercel
 
-Produktionsjobbet migrerar efter driftsättning. Om ny CMS-kod kräver en ny kolumn för att fungera, lägg till kolumnen i en tidigare driftsättning och börja använda den i nästa.
+1. Driftsätt CMS-versionen som har slutat använda de gamla importkolumnerna med det vanliga byggkommandot.
+2. När versionen är aktiv på `cms.emmut.space`, sätt **Build Command** till `pnpm build:vercel:migrate` i Vercel-projektet för `apps/cms` och driftsätt om samma commit i **Production**. Kommandot bygger appen och kör sedan Payloads väntande migreringar med projektets befintliga `DATABASE_URL`. Det kontrollerar att produktionsdomänen redan kör samma commit.
+3. Återställ projektets vanliga **Build Command** efter körningen.
+
+Om ny CMS-kod kräver en ny kolumn för att fungera, lägg till kolumnen i en tidigare driftsättning och börja använda den i nästa.
