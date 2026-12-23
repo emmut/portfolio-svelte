@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Card from '$lib/components/Card.svelte';
-  import Pill from '$lib/components/Pill.svelte';
-  import type { Repo } from '$lib/types/Repos';
+  import Card from '#lib/components/Card.svelte';
+  import Pill from '#lib/components/Pill.svelte';
+  import type { Repo } from '#lib/types/Repos.ts';
   import { onMount } from 'svelte';
-  import { repos } from '$lib/stores/repos';
-  import { githubSessionKey } from '$lib/config/default';
-  import PageHeader from '$lib/components/PageHeader.svelte';
+  import { repos } from '#lib/stores/repos.ts';
+  import { githubSessionKey } from '#lib/config/default.ts';
+  import PageHeader from '#lib/components/PageHeader.svelte';
 
   async function getRepos(): Promise<Repo[]> {
     try {
@@ -24,7 +24,7 @@
       return repos;
     } catch (error) {
       console.error(error);
-      throw new Error('Could not fetch repos');
+      throw new Error('Could not fetch repos', { cause: error });
     }
   }
 
@@ -41,14 +41,14 @@
 
 <div class="flex flex-col gap-3">
   {#await $repos}
-    {#each Array(6) as _}
+    {#each Array(6)}
       <Card padding="px-3 py-[7px]">
         <span
           class="title text-md mt-0.5 mb-2 inline-block h-4 w-6/12 animate-pulse rounded-xs bg-gray-500 font-bold"
-></span>
+        ></span>
         <span
           class="mb-1 inline-block h-3 w-4/12 animate-pulse rounded-xs bg-gray-500 text-sm text-zinc-600 dark:text-zinc-300"
-></span>
+        ></span>
         <div class="flex justify-end">
           <div class="h-5 w-16 animate-pulse rounded-full bg-gray-500"></div>
         </div>
@@ -59,9 +59,9 @@
       <a href={repo.url}>
         <Card>
           <span class="title text-md inline-block font-bold">{repo.nameWithOwner}</span>
-          <span class="inline-block text-sm text-zinc-600 dark:text-zinc-300"
-            >{repo.description}</span
-          >
+          <span class="inline-block text-sm text-zinc-600 dark:text-zinc-300">
+            {repo.description}
+          </span>
           <div class="flex justify-end">
             <Pill class="mb-1" color={repo.primaryLanguage.color}>{repo.primaryLanguage.name}</Pill>
           </div>

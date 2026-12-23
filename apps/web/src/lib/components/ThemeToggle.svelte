@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Theme } from '$lib/types/Theme';
-  import { theme } from '$lib/stores/theme';
-  import { handleSwitchTheme, translateThemeToIndex } from '$lib/utils';
+  import { Theme } from '#lib/types/Theme.ts';
+  import { theme } from '#lib/stores/theme.ts';
+  import { handleSwitchTheme, translateThemeToIndex } from '#lib/utils.ts';
   import Icon from './Icon.svelte';
 
   // prettier-ignore

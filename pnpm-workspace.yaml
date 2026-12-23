@@ -4,6 +4,8 @@ packages:
 
 catalog:
   typescript: 5.9.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
 
 catalogs:
   payload:
@@ -14,7 +16,13 @@ catalogs:
     '@payloadcms/storage-vercel-blob': 3.97.0
     payload: 3.97.0
 
-onlyBuiltDependencies:
-  - '@tailwindcss/oxide'
-  - esbuild
-  - sharp
+allowBuilds:
+  '@tailwindcss/oxide': true
+  esbuild: true
+  sharp: true
+
+overrides:
+  vite@*: 'catalog:'
+
+minimumReleaseAgeExclude:
+  - '@sveltejs/kit@3.7.0'

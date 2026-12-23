@@ -1,7 +1,7 @@
 <script lang="ts">
   interface Props {
     name: string;
-    [key: string]: any
+    class?: string;
   }
 
   let { ...props }: Props = $props();

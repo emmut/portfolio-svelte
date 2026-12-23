@@ -1,4 +1,4 @@
-import type { getProfile } from '$lib/payload.server';
+import type { getProfile } from '#lib/payload.server.ts';
 
 export type Profile = Awaited<ReturnType<typeof getProfile>>;
 

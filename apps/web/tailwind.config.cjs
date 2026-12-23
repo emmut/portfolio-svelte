@@ -12,7 +12,7 @@ module.exports = {
       fontFamily: {
         body: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"',
       },
-      typography: ({ theme }) => ({
+      typography: (/** @type {{ theme: (key: string) => string }} */ { theme }) => ({
         DEFAULT: {
           css: {
             a: {

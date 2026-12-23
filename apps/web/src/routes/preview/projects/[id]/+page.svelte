@@ -2,7 +2,7 @@
   import { invalidate } from '$app/navigation';
   import { isDocumentEvent, ready } from '@payloadcms/live-preview';
   import { onMount } from 'svelte';
-  import ProjectDetails from '$lib/components/ProjectDetails.svelte';
+  import ProjectDetails from '#lib/components/ProjectDetails.svelte';
 
   let { data } = $props();
 

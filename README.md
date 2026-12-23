@@ -13,7 +13,7 @@ pnpm-workspacets kataloger samlar versionerna för TypeScript och Payload. Roten
 
 ## Lokal utveckling
 
-Använd Node.js 22 eller 24 och pnpm 10.15.1.
+Använd Node.js 26.15.1 enligt `.nvmrc` och pnpm 12.30.1.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -34,7 +34,7 @@ Sätt `GITHUB_ACCESS_TOKEN` i webbappens miljö för GitHub-innehållet på `/re
 
 Kör `pnpm dev`, öppna `http://localhost:5173/admin` och logga in med kontot från `db:setup`. Portfolion körs på `http://localhost:5173`. Profilen, Om-sidan och webbplatsbeskrivningen redigeras under Globals i Payload. Publicera projekt för att visa dem på portfolion.
 
-`pnpm dev:web` och `pnpm dev:cms` startar apparna var för sig. `pnpm check-types` typkontrollerar båda apparna och `pnpm build` bygger dem. Efter en schemaändring uppdaterar `pnpm --filter @portfolio/cms generate` delade typer och Payloads import map.
+`pnpm dev:web` och `pnpm dev:cms` startar apparna var för sig. `pnpm check-types` typkontrollerar båda apparna och `pnpm build` bygger dem. Webbappen använder Vite Plus med Oxlint och Oxfmt. Kör `pnpm --filter @portfolio/web lint` för webbappens kontroller. Efter en schemaändring uppdaterar `pnpm --filter @portfolio/cms generate` delade typer och Payloads import map.
 
 ## Import från Sanity
 

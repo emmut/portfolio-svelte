@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { safeHref, type RichText, type RichTextNode } from '$lib/richText';
+  import { safeHref, type RichText, type RichTextNode } from '#lib/richText.ts';
 
   let { value }: { value?: RichText } = $props();
 
@@ -19,7 +19,7 @@
   {#if index === textFormats.length}
     {text}
   {:else}
-    {@const { bit, tag } = textFormats[index]}
+    {const { bit, tag } = $derived(textFormats[index])}
     {#if format & bit}
       <svelte:element this={tag}>{@render formatted(text, format, index + 1)}</svelte:element>
     {:else}
@@ -30,7 +30,7 @@
 
 {#snippet nodes(children: RichTextNode[])}
   {#each children as node}
-    {@const nested = node.children ?? []}
+    {const nested = $derived(node.children ?? [])}
     {#if node.type === 'text'}
       {@render formatted(node.text ?? '', node.format ?? 0)}
     {:else if node.type === 'paragraph'}
@@ -52,13 +52,15 @@
     {:else if node.type === 'horizontalrule'}
       <hr />
     {:else if node.type === 'link' || node.type === 'autolink'}
-      {@const href = safeHref(node.fields?.url)}
+      {const href = $derived(safeHref(node.fields?.url))}
       {#if href}
         <a
           {href}
           target={node.fields?.newTab ? '_blank' : undefined}
-          rel={node.fields?.newTab ? 'noopener noreferrer' : undefined}>{@render nodes(nested)}</a
+          rel={node.fields?.newTab ? 'noopener noreferrer' : undefined}
         >
+          {@render nodes(nested)}
+        </a>
       {:else}
         {@render nodes(nested)}
       {/if}

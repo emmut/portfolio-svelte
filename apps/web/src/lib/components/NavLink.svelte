@@ -1,15 +1,15 @@
 <script lang="ts">
-  let { ...props }: Props = $props();
-  interface Props {
-    href: string;
-    children?: import('svelte').Snippet;
-    [key: string]: any
-  }
+  import { page } from '$app/state';
+  import type { HTMLAnchorAttributes } from 'svelte/elements';
 
-  import { page } from '$app/stores';
-  let isActive = $derived($page.url.pathname === props.href);
+  let { children, ...attributes }: HTMLAnchorAttributes = $props();
+  let isActive = $derived(page.url.pathname === attributes.href);
 </script>
 
-<a {...props} class:active={isActive} data-sveltekit-preload-data="hover">
-  {@render props?.children?.()}
+<a
+  {...attributes}
+  class={[attributes.class, isActive && 'active']}
+  data-sveltekit-preload-data="hover"
+>
+  {@render children?.()}
 </a>
