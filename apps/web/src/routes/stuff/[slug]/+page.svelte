@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ProjectDetails from '$lib/components/ProjectDetails.svelte';
+  import ProjectDetails from '#lib/components/ProjectDetails.svelte';
 
   let { data } = $props();
 </script>

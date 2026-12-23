@@ -1,5 +1,5 @@
-import { getProfile, getSiteSettings } from '$lib/payload.server';
-import type { GithubProfile } from '$lib/types/Profile';
+import { getProfile, getSiteSettings } from '#lib/payload.server.ts';
+import type { GithubProfile } from '#lib/types/Profile.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ fetch, url }) => {

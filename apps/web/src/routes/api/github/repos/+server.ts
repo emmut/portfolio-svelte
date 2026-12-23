@@ -1,15 +1,15 @@
-import { env } from '$env/dynamic/private';
-import { endpoint } from '$lib/config/default';
+import { GITHUB_ACCESS_TOKEN } from '$app/env/private';
+import { endpoint } from '#lib/config/default.ts';
 import { error, json, type RequestHandler } from '@sveltejs/kit';
 
 export const GET = (async ({ fetch }) => {
-  if (!env.GITHUB_ACCESS_TOKEN) return json(null, { status: 503 });
+  if (!GITHUB_ACCESS_TOKEN) return json(null, { status: 503 });
 
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${env.GITHUB_ACCESS_TOKEN}`,
+        authorization: `Bearer ${GITHUB_ACCESS_TOKEN}`,
       },
       body: JSON.stringify({
         query: `
@@ -41,7 +41,7 @@ export const GET = (async ({ fetch }) => {
     });
 
     return json((await response.json()).data);
-  } catch (e) {
+  } catch {
     throw error(502, 'Invalid response from Github');
   }
 }) satisfies RequestHandler;

@@ -1,4 +1,4 @@
-import { getProject } from '$lib/payload.server';
+import { getProject } from '#lib/payload.server.ts';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

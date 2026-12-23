@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
-import { Theme } from '$lib/types/Theme';
-import { theme as currentTheme } from '$lib/stores/theme';
+import { browser } from '$app/env';
+import { Theme } from '#lib/types/Theme.ts';
+import { theme as currentTheme } from '#lib/stores/theme.ts';
 
 export function mergeClasses(classesA: string, classesB: string): string {
   const a = classesA.split(' ');
@@ -44,7 +44,7 @@ export function deviceDpr(): number {
 }
 
 export function minmax<T>(i: number, modulo: number, min: T, max: T): T {
-  return ++i % modulo === 0 ? max : min;
+  return (i + 1) % modulo === 0 ? max : min;
 }
 
 export function hexToHsl(hex: string) {
@@ -69,15 +69,14 @@ export function hexToHsl(hex: string) {
     };
   }
 
-  let r = parseInt(result[1], 16);
-  let g = parseInt(result[2], 16);
-  let b = parseInt(result[3], 16);
-  (r /= 255), (g /= 255), (b /= 255);
+  const r = parseInt(result[1], 16) / 255;
+  const g = parseInt(result[2], 16) / 255;
+  const b = parseInt(result[3], 16) / 255;
 
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  let h = 0;
-  let s = 0;
+  let h: number;
+  let s: number;
   let l = (max + min) / 2;
 
   if (max === min) {
@@ -85,6 +84,7 @@ export function hexToHsl(hex: string) {
   } else {
     const d = max - min;
     s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h = 0;
     switch (max) {
       case r:
         h = (g - b) / d + (g < b ? 6 : 0);

@@ -1,9 +1,9 @@
-import { env } from '$env/dynamic/private';
+import { PAYLOAD_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import type { About, Experience, Media, Profile, Project, SiteSetting } from '@portfolio/content';
 
 function payloadUrl(path: string) {
-  return new URL(path, env.PAYLOAD_URL || 'http://localhost:3001');
+  return new URL(path, PAYLOAD_URL || 'http://localhost:3001');
 }
 
 async function read<T>(path: string, query: Record<string, string> = {}) {
